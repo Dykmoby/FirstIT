@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>История чеков</title>
+</head>
+<body>
+  <h1>История чеков</h1>
+  <p>Чеков внесено: {{ page.paginator.count }} шт.</p>
+  <table>
+    <tr><th>Дата покупки</th><th>Сумма</th><th>Статус</th><th>Причина отказа</th></tr>
+    {% for receipt in page %}
+      <tr>
+        <td>{{ receipt.purchased_at|date:"H:i d.m.Y" }}</td>
+        <td>{{ receipt.amount }} ₽</td>
+        <td>{{ receipt.get_status_display }}</td>
+        <td>{{ receipt.rejection_reason }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Вперёд</a>{% endif %}
+  <a href="{% url 'receipt_register' %}">Зарегистрировать чек</a>
+</body>
+</html>

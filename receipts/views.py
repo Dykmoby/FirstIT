@@ -1,11 +1,18 @@
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.shortcuts import render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import ReceiptForm
 from .models import DUPLICATE_RECEIPT_MESSAGE
+
+
+@login_required
+def receipt_list(request):
+    page = Paginator(request.user.receipts.all(), 10).get_page(request.GET.get("page"))
+    return render(request, "receipts/list.html", {"page": page})
 
 
 @login_required
@@ -26,6 +33,17 @@ def receipt_register(request):
     except IntegrityError:
         return JsonResponse({"errors": {"__all__": [DUPLICATE_RECEIPT_MESSAGE]}}, status=400)
     return JsonResponse({"id": receipt.pk}, status=201)
+
+
+@require_GET
+def api_receipts(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Требуется авторизация."}, status=401)
+
+    receipts = request.user.receipts.values(
+        "id", "fn", "fd", "fp", "purchased_at", "amount", "status", "rejection_reason", "created_at"
+    )
+    return JsonResponse({"receipts": list(receipts)})
 
 
 def _error_messages(form):

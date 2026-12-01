@@ -24,6 +24,17 @@ def receipt_data(**overrides):
     return data
 
 
+def create_receipt(user, fd="12345"):
+    return Receipt.objects.create(
+        user=user,
+        fn="9960440300000001",
+        fd=fd,
+        fp="1234567890",
+        purchased_at=timezone.now(),
+        amount=1500,
+    )
+
+
 @PROMO
 class ReceiptFormTests(TestCase):
     def assert_invalid(self, field, **overrides):
@@ -86,17 +97,6 @@ class ReceiptRegisterViewTests(TestCase):
         self.user = User.objects.create_user("buyer", password="pass")
         self.client.force_login(self.user)
 
-    def create_existing_receipt(self):
-        other = User.objects.create_user("other", password="pass")
-        Receipt.objects.create(
-            user=other,
-            fn="9960440300000001",
-            fd="12345",
-            fp="1234567890",
-            purchased_at=timezone.now(),
-            amount=1500,
-        )
-
     def test_get_renders_form(self):
         response = self.client.get(self.url)
 
@@ -119,7 +119,7 @@ class ReceiptRegisterViewTests(TestCase):
         self.assertFalse(Receipt.objects.exists())
 
     def test_duplicate_receipt_returns_clear_message(self):
-        self.create_existing_receipt()
+        create_receipt(User.objects.create_user("other"))
 
         response = self.client.post(self.url, receipt_data())
 
@@ -128,7 +128,7 @@ class ReceiptRegisterViewTests(TestCase):
         self.assertEqual(Receipt.objects.count(), 1)
 
     def test_duplicate_caught_by_database_returns_clear_message(self):
-        self.create_existing_receipt()
+        create_receipt(User.objects.create_user("other"))
 
         with patch.object(ReceiptForm, "validate_unique"):
             response = self.client.post(self.url, receipt_data())
@@ -145,3 +145,45 @@ class ReceiptRegisterViewTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(reverse("login"), response.url)
         self.assertFalse(Receipt.objects.exists())
+
+
+class ReceiptListViewTests(TestCase):
+    url = reverse("receipt_list")
+
+    def setUp(self):
+        self.user = User.objects.create_user("buyer")
+        self.client.force_login(self.user)
+
+    def test_shows_own_receipts_newest_first_ten_per_page(self):
+        for i in range(11):
+            create_receipt(self.user, fd=str(i))
+        create_receipt(User.objects.create_user("other"), fd="999")
+
+        first_page = self.client.get(self.url).context["page"]
+        second_page = self.client.get(self.url, {"page": 2}).context["page"]
+
+        self.assertEqual(first_page.paginator.count, 11)
+        self.assertEqual(len(first_page), 10)
+        self.assertEqual(len(second_page), 1)
+        dates = [receipt.created_at for receipt in [*first_page, *second_page]]
+        self.assertEqual(dates, sorted(dates, reverse=True))
+        self.assertTrue(all(receipt.user == self.user for receipt in [*first_page, *second_page]))
+
+
+class ApiReceiptsTests(TestCase):
+    url = reverse("api_receipts")
+
+    def test_returns_only_own_receipts_whatever_the_params(self):
+        user = User.objects.create_user("buyer")
+        other = User.objects.create_user("other")
+        own = create_receipt(user, fd="1")
+        create_receipt(other, fd="2")
+        self.client.force_login(user)
+
+        response = self.client.get(self.url, {"user": other.pk, "user_id": other.pk})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([receipt["id"] for receipt in response.json()["receipts"]], [own.pk])
+
+    def test_anonymous_user_gets_401(self):
+        self.assertEqual(self.client.get(self.url).status_code, 401)
