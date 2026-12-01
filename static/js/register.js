@@ -73,9 +73,30 @@ function showSuccess() {
   document.getElementById("success").hidden = false;
 }
 
+function fillFromQr(qrInput) {
+  const params = new URLSearchParams(qrInput.value.trim());
+  const time = (params.get("t") || "").match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
+  const values = {
+    fn: params.get("fn"),
+    fd: params.get("i"),
+    fp: params.get("fp"),
+    amount: params.get("s"),
+    purchased_at: time && `${time[1]}-${time[2]}-${time[3]}T${time[4]}:${time[5]}`,
+  };
+
+  const filled = Object.entries(values).filter(([, value]) => value);
+  for (const [name, value] of filled) {
+    form.elements[name].value = value;
+    clearFieldError(form.elements[name]);
+  }
+  if (qrInput.value.trim() && filled.length === 0) {
+    showFieldError(qrInput, "Не удалось разобрать строку QR-кода.");
+  }
+}
+
 function validateForm() {
   let isValid = true;
-  for (const input of form.querySelectorAll("input:not([type=hidden])")) {
+  for (const input of form.querySelectorAll("input[name]:not([type=hidden])")) {
     const message = validateField(input);
     if (message) {
       showFieldError(input, message);
@@ -87,7 +108,12 @@ function validateForm() {
   return isValid;
 }
 
-form.addEventListener("input", (event) => clearFieldError(event.target));
+form.addEventListener("input", (event) => {
+  clearFieldError(event.target);
+  if (event.target.id === "qr") {
+    fillFromQr(event.target);
+  }
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

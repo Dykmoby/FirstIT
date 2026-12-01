@@ -13,6 +13,10 @@
     <form class="form" id="receipt-form" method="post" novalidate>
       {% csrf_token %}
       <div>
+        <label for="qr">Строка из QR-кода</label>
+        <input id="qr" placeholder="t=…&s=…&fn=…&i=…&fp=…">
+      </div>
+      <div>
         <label for="fn">ФН</label>
         <input id="fn" name="fn" inputmode="numeric" maxlength="16" placeholder="Введите ФН">
       </div>

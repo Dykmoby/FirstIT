@@ -187,3 +187,23 @@ class ApiReceiptsTests(TestCase):
 
     def test_anonymous_user_gets_401(self):
         self.assertEqual(self.client.get(self.url).status_code, 401)
+
+
+class ExportAcceptedCsvTests(TestCase):
+    def test_exports_only_accepted_receipts(self):
+        admin_user = User.objects.create_superuser("admin", password="pass")
+        accepted = create_receipt(admin_user, fd="1")
+        accepted.status = Receipt.Status.ACCEPTED
+        accepted.save()
+        pending = create_receipt(admin_user, fd="2")
+        self.client.force_login(admin_user)
+
+        response = self.client.post(
+            reverse("admin:receipts_receipt_changelist"),
+            {"action": "export_accepted_csv", "_selected_action": [accepted.pk, pending.pk]},
+        )
+
+        rows = response.content.decode("utf-8-sig").splitlines()
+        self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[1].split(";")[0], str(accepted.pk))
