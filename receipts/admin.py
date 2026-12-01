@@ -33,7 +33,7 @@ class ReceiptAdmin(admin.ModelAdmin):
     def export_accepted_csv(self, request, queryset):
         response = HttpResponse(content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="accepted_receipts.csv"'
-        response.write("﻿")  # BOM: без него Excel откроет кириллицу кракозябрами
+        response.write("\ufeff")  # BOM: без него Excel откроет кириллицу кракозябрами
 
         writer = csv.writer(response, delimiter=";")
         writer.writerow(["ID", "Пользователь", "ФН", "ФД", "ФП", "Дата покупки", "Сумма", "Дата регистрации"])
