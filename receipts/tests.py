@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -70,11 +70,6 @@ class ReceiptFormTests(TestCase):
             with self.subTest(purchased_at=purchased_at):
                 form = ReceiptForm(data=receipt_data(purchased_at=purchased_at))
                 self.assertTrue(form.is_valid(), form.errors)
-
-    @override_settings(PROMO_END=date(2100, 1, 1))
-    def test_purchase_in_future(self):
-        tomorrow = timezone.localtime() + timedelta(days=1)
-        self.assert_invalid("purchased_at", purchased_at=tomorrow.strftime("%Y-%m-%dT%H:%M"))
 
     def test_fiscal_fields_must_be_digits(self):
         cases = [

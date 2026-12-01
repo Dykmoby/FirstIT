@@ -19,10 +19,7 @@ function validateField(input) {
     case "fp":
       return /^\d{1,10}$/.test(value) ? "" : "ФП состоит из цифр, не больше 10.";
     case "purchased_at":
-      if (value < input.min || value > input.max) {
-        return "Дата покупки не входит в период акции.";
-      }
-      return new Date(value) > new Date() ? "Дата покупки не может быть в будущем." : "";
+      return value < input.min || value > input.max ? "Дата покупки не входит в период акции." : "";
     case "amount":
       if (!/^\d+([.,]\d{1,2})?$/.test(value)) {
         return "Введите сумму, например 1500.00";

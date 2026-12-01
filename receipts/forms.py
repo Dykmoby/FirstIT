@@ -16,9 +16,6 @@ class ReceiptForm(forms.ModelForm):
 
     def clean_purchased_at(self):
         purchased_at = self.cleaned_data["purchased_at"]
-        if purchased_at > timezone.now():
-            raise forms.ValidationError("Дата покупки не может быть в будущем.")
-
         start, end = settings.PROMO_START, settings.PROMO_END
         if not start <= timezone.localtime(purchased_at).date() <= end:
             raise forms.ValidationError(
