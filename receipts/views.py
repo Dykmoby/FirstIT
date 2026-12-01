@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
@@ -12,14 +13,16 @@ from .models import DUPLICATE_RECEIPT_MESSAGE
 @login_required
 def receipt_list(request):
     page = Paginator(request.user.receipts.all(), 10).get_page(request.GET.get("page"))
-    return render(request, "receipts/list.html", {"page": page})
+    page_numbers = page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)
+    return render(request, "receipts/list.html", {"page": page, "page_numbers": page_numbers})
 
 
 @login_required
 @require_http_methods(["GET", "POST"])
 def receipt_register(request):
     if request.method == "GET":
-        return render(request, "receipts/register.html", {"form": ReceiptForm()})
+        period = {"promo_start": settings.PROMO_START, "promo_end": settings.PROMO_END}
+        return render(request, "receipts/register.html", period)
 
     form = ReceiptForm(request.POST)
     if not form.is_valid():

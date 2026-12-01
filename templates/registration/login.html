@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+  <section class="card card--narrow">
+    <h1 class="title">Вход</h1>
+    <form class="form" method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="button" type="submit">Войти</button>
+    </form>
+    <p class="subtitle">Нет аккаунта? <a href="{% url 'signup' %}">Зарегистрироваться</a></p>
+  </section>
+{% endblock %}

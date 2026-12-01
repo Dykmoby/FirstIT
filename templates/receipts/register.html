@@ -1,15 +1,38 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <title>Регистрация чека</title>
-</head>
-<body>
-  <h1>Регистрация чека</h1>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_div }}
-    <button type="submit">Загрузить</button>
-  </form>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Регистрация чека{% endblock %}
+
+{% block content %}
+  <section class="card card--narrow">
+    <a class="card__close" href="{% url 'receipt_list' %}" aria-label="Закрыть">&times;</a>
+    <h1 class="title">Регистрация чека</h1>
+    <p class="subtitle">Введите необходимые данные с чека</p>
+    <p class="promo">Период акции: {{ promo_start|date:"d.m.Y" }} — {{ promo_end|date:"d.m.Y" }}</p>
+
+    <form class="form" method="post">
+      {% csrf_token %}
+      <div>
+        <label for="fn">ФН</label>
+        <input id="fn" name="fn" inputmode="numeric" maxlength="16" placeholder="Введите ФН">
+      </div>
+      <div>
+        <label for="fd">Номер чека</label>
+        <input id="fd" name="fd" inputmode="numeric" maxlength="10" placeholder="Введите номер чека (ФД)">
+      </div>
+      <div>
+        <label for="fp">ФП</label>
+        <input id="fp" name="fp" inputmode="numeric" maxlength="10" placeholder="Введите ФП">
+      </div>
+      <div>
+        <label for="purchased_at">Дата покупки</label>
+        <input id="purchased_at" name="purchased_at" type="datetime-local"
+               min="{{ promo_start|date:'Y-m-d' }}T00:00" max="{{ promo_end|date:'Y-m-d' }}T23:59">
+      </div>
+      <div>
+        <label for="amount">Сумма</label>
+        <input id="amount" name="amount" inputmode="decimal" placeholder="0.00 ₽">
+      </div>
+      <button class="button" type="submit">Загрузить</button>
+    </form>
+  </section>
+{% endblock %}

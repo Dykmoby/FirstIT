@@ -1,25 +1,68 @@
-<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <title>История чеков</title>
-</head>
-<body>
-  <h1>История чеков</h1>
-  <p>Чеков внесено: {{ page.paginator.count }} шт.</p>
-  <table>
-    <tr><th>Дата покупки</th><th>Сумма</th><th>Статус</th><th>Причина отказа</th></tr>
-    {% for receipt in page %}
-      <tr>
-        <td>{{ receipt.purchased_at|date:"H:i d.m.Y" }}</td>
-        <td>{{ receipt.amount }} ₽</td>
-        <td>{{ receipt.get_status_display }}</td>
-        <td>{{ receipt.rejection_reason }}</td>
-      </tr>
-    {% endfor %}
-  </table>
-  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}
-  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Вперёд</a>{% endif %}
-  <a href="{% url 'receipt_register' %}">Зарегистрировать чек</a>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}История чеков{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <div class="card__head">
+      <h1 class="title">История чеков</h1>
+      <div class="counter">Чеков внесено: <b>{{ page.paginator.count }} шт.</b></div>
+    </div>
+
+    {% if page.paginator.count %}
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Дата покупки</th>
+            <th>Статус</th>
+            <th>Сумма чека</th>
+            <th>Дата регистрации</th>
+            <th>Информация</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for receipt in page %}
+            <tr>
+              <td data-label="Дата покупки">{{ receipt.purchased_at|date:"H:i d.m.Y" }}</td>
+              <td data-label="Статус"><span class="badge badge--{{ receipt.status }}">{{ receipt.get_status_display }}</span></td>
+              <td data-label="Сумма чека">{{ receipt.amount|floatformat:"-2g" }} ₽</td>
+              <td data-label="Дата регистрации">{{ receipt.created_at|date:"H:i d.m.Y" }}</td>
+              <td data-label="Информация">{{ receipt.rejection_reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      {% if page.paginator.num_pages > 1 %}
+        <nav class="pagination">
+          {% if page.has_previous %}
+            <a class="pagination__item" href="?page={{ page.previous_page_number }}" aria-label="Назад">&lsaquo;</a>
+          {% endif %}
+          {% for number in page_numbers %}
+            {% if number == page.number %}
+              <span class="pagination__item pagination__item--current">{{ number }}</span>
+            {% elif number == page.paginator.ELLIPSIS %}
+              <span class="pagination__item">{{ number }}</span>
+            {% else %}
+              <a class="pagination__item" href="?page={{ number }}">{{ number }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if page.has_next %}
+            <a class="pagination__item" href="?page={{ page.next_page_number }}" aria-label="Вперёд">&rsaquo;</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+
+      <div class="card__footer">
+        <p class="note">Иногда проверка вашего чека может занять до 5 рабочих дней</p>
+        <a class="button" href="{% url 'receipt_register' %}">Зарегистрировать чек</a>
+      </div>
+    {% else %}
+      <div class="empty">
+        <h2 class="empty__title">Здесь будет история ваших чеков</h2>
+        <p class="empty__text">Вы не добавили еще ни одного чека</p>
+        <a class="button" href="{% url 'receipt_register' %}">Зарегистрировать чек</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

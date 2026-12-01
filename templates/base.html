@@ -1,0 +1,37 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Чек на удачу{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="header">
+    <a class="logo" href="{% url 'receipt_list' %}">Чек на удачу</a>
+    {% if user.is_authenticated %}
+      <nav>
+        <a class="nav-link" href="{% url 'receipt_list' %}">Личный кабинет</a>
+      </nav>
+      <div class="user">
+        <div class="user__avatar">{{ user.username|first|upper }}</div>
+        <div>
+          <div class="user__name">{{ user.get_full_name|default:user.username }}</div>
+          {% if user.email %}<div class="user__email">{{ user.email }}</div>{% endif %}
+        </div>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="user__logout" type="submit">Выйти</button>
+        </form>
+      </div>
+    {% endif %}
+  </header>
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

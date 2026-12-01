@@ -97,11 +97,11 @@ class ReceiptRegisterViewTests(TestCase):
         self.user = User.objects.create_user("buyer", password="pass")
         self.client.force_login(self.user)
 
-    def test_get_renders_form(self):
+    def test_get_shows_promo_period_from_settings(self):
         response = self.client.get(self.url)
 
-        self.assertEqual(response.status_code, 200)
-        self.assertIsInstance(response.context["form"], ReceiptForm)
+        self.assertContains(response, "01.01.2026")
+        self.assertContains(response, "31.03.2026")
 
     def test_creates_pending_receipt_for_current_user(self):
         response = self.client.post(self.url, receipt_data(status="accepted"))
