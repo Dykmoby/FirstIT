@@ -1,15 +1,16 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}Регистрация чека{% endblock %}
 
 {% block content %}
-  <section class="card card--narrow">
+  <section class="card card--narrow" id="register-card">
     <a class="card__close" href="{% url 'receipt_list' %}" aria-label="Закрыть">&times;</a>
     <h1 class="title">Регистрация чека</h1>
     <p class="subtitle">Введите необходимые данные с чека</p>
     <p class="promo">Период акции: {{ promo_start|date:"d.m.Y" }} — {{ promo_end|date:"d.m.Y" }}</p>
 
-    <form class="form" method="post">
+    <form class="form" id="receipt-form" method="post" novalidate>
       {% csrf_token %}
       <div>
         <label for="fn">ФН</label>
@@ -32,7 +33,19 @@
         <label for="amount">Сумма</label>
         <input id="amount" name="amount" inputmode="decimal" placeholder="0.00 ₽">
       </div>
+      <p class="form-error" id="form-error" hidden></p>
       <button class="button" type="submit">Загрузить</button>
     </form>
   </section>
+
+  <section class="card card--narrow success" id="success" hidden>
+    <div class="success__icon">✓</div>
+    <h1 class="title">Ваш чек загружен</h1>
+    <p class="subtitle">Чек отправлен на проверку. Статус можно отслеживать в личном кабинете.</p>
+    <a class="button success__button" href="{% url 'receipt_list' %}">На главную</a>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/register.js' %}"></script>
 {% endblock %}

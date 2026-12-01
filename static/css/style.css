@@ -199,6 +199,55 @@ h1, h2, p {
   border-color: var(--primary);
 }
 
+.has-error input {
+  border-color: var(--danger);
+}
+
+.field-error {
+  align-self: flex-start;
+  margin: 2px 0 0 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.field-error::before {
+  content: "⚠ ";
+}
+
+.form-error {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.success {
+  padding: 48px 26px;
+  text-align: center;
+}
+
+.success__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 24px;
+  border: 3px solid var(--success);
+  border-radius: 14px;
+  font-size: 32px;
+  color: var(--success);
+}
+
+.success__button {
+  min-width: 196px;
+  margin-top: 28px;
+}
+
 .helptext {
   font-size: 12px;
   color: var(--text-muted);
