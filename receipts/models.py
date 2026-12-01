@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 
+DUPLICATE_RECEIPT_MESSAGE = "Этот чек уже зарегистрирован."
+
 
 class Receipt(models.Model):
     class Status(models.TextChoices):
@@ -50,7 +52,7 @@ class Receipt(models.Model):
             models.UniqueConstraint(
                 fields=["fn", "fd", "fp"],
                 name="unique_receipt_fiscal_data",
-                violation_error_message="Этот чек уже зарегистрирован.",
+                violation_error_message=DUPLICATE_RECEIPT_MESSAGE,
             ),
         ]
 
